@@ -4,9 +4,20 @@
   "private": true,
   "scripts": {
     "dev": "next dev --turbopack",
-    "build": "next build",
+    "dev:backend": "cd backend && npm run dev",
+    "build": "next build && cd backend && npm run build",
     "start": "next start",
-    "lint": "next lint"
+    "start:backend": "cd backend && npm start",
+    "lint": "next lint",
+    "type-check": "tsc --noEmit",
+    "prisma:generate": "npx prisma generate",
+    "prisma:migrate": "npx prisma migrate dev",
+    "prisma:studio": "npx prisma studio",
+    "prisma:reset": "npx prisma migrate reset",
+    "test": "jest",
+    "test:watch": "jest --watch",
+    "test:coverage": "jest --coverage",
+    "setup": "bash setup.sh"
   },
   "dependencies": {
     "@prisma/client": "^6.19.0",
