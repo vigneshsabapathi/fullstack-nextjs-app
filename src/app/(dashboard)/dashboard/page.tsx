@@ -62,88 +62,103 @@ export default function DashboardPage() {
 
         {/* Compliance Modules */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          <Card className="hover:shadow-lg transition-shadow cursor-pointer">
+          <Card className="hover:shadow-lg transition-shadow">
             <CardHeader>
               <CardTitle className="text-lg">GST Compliance</CardTitle>
               <CardDescription>GSTR-1, GSTR-3B, GSTR-9</CardDescription>
             </CardHeader>
             <CardContent>
-              <Button className="w-full" disabled>
-                View GST Filings
-              </Button>
+              <a href="/compliance/gst">
+                <Button className="w-full">
+                  View GST Filings
+                </Button>
+              </a>
             </CardContent>
           </Card>
 
-          <Card className="hover:shadow-lg transition-shadow cursor-pointer">
+          <Card className="hover:shadow-lg transition-shadow">
             <CardHeader>
               <CardTitle className="text-lg">Income Tax</CardTitle>
               <CardDescription>ITR, TDS, Advance Tax</CardDescription>
             </CardHeader>
             <CardContent>
-              <Button className="w-full" disabled>
-                View Income Tax
-              </Button>
+              <a href="/compliance/income-tax">
+                <Button className="w-full" variant="outline">
+                  View Income Tax
+                </Button>
+              </a>
             </CardContent>
           </Card>
 
-          <Card className="hover:shadow-lg transition-shadow cursor-pointer">
+          <Card className="hover:shadow-lg transition-shadow">
             <CardHeader>
               <CardTitle className="text-lg">ESI</CardTitle>
               <CardDescription>Employee State Insurance</CardDescription>
             </CardHeader>
             <CardContent>
-              <Button className="w-full" disabled>
-                View ESI Filings
-              </Button>
+              <a href="/compliance/esi">
+                <Button className="w-full" variant="outline">
+                  View ESI Filings
+                </Button>
+              </a>
             </CardContent>
           </Card>
 
-          <Card className="hover:shadow-lg transition-shadow cursor-pointer">
+          <Card className="hover:shadow-lg transition-shadow">
             <CardHeader>
               <CardTitle className="text-lg">PF</CardTitle>
               <CardDescription>Provident Fund</CardDescription>
             </CardHeader>
             <CardContent>
-              <Button className="w-full" disabled>
-                View PF Filings
-              </Button>
+              <a href="/compliance/pf">
+                <Button className="w-full" variant="outline">
+                  View PF Filings
+                </Button>
+              </a>
             </CardContent>
           </Card>
 
-          <Card className="hover:shadow-lg transition-shadow cursor-pointer">
+          <Card className="hover:shadow-lg transition-shadow">
             <CardHeader>
               <CardTitle className="text-lg">Professional Tax</CardTitle>
               <CardDescription>State-wise PT compliance</CardDescription>
             </CardHeader>
             <CardContent>
-              <Button className="w-full" disabled>
-                View PT Filings
-              </Button>
+              <a href="/compliance/professional-tax">
+                <Button className="w-full" variant="outline">
+                  View PT Filings
+                </Button>
+              </a>
             </CardContent>
           </Card>
 
-          <Card className="hover:shadow-lg transition-shadow cursor-pointer">
+          <Card className="hover:shadow-lg transition-shadow">
             <CardHeader>
-              <CardTitle className="text-lg">MCA</CardTitle>
-              <CardDescription>Ministry of Corporate Affairs</CardDescription>
+              <CardTitle className="text-lg">All Compliance</CardTitle>
+              <CardDescription>Comprehensive view</CardDescription>
             </CardHeader>
             <CardContent>
-              <Button className="w-full" disabled>
-                View MCA Filings
-              </Button>
+              <a href="/compliance/all-compliance">
+                <Button className="w-full" variant="outline">
+                  View All
+                </Button>
+              </a>
             </CardContent>
           </Card>
         </div>
 
-        {/* Coming Soon Notice */}
-        <Card className="bg-blue-50 border-blue-200">
+        {/* Status Notice */}
+        <Card className="bg-green-50 border-green-200">
           <CardContent className="pt-6">
             <div className="text-center space-y-2">
-              <p className="font-semibold text-blue-900">
-                🚀 More features coming soon!
+              <p className="font-semibold text-green-900">
+                ✅ GST Module Now Available!
               </p>
-              <p className="text-sm text-blue-700">
-                Compliance views, analytics, file uploads, and more are currently under development.
+              <p className="text-sm text-green-700">
+                The GST compliance module is fully functional. Click "View GST Filings" to get started.
+              </p>
+              <p className="text-xs text-green-600 mt-2">
+                Other modules (Income Tax, ESI, PF, Professional Tax) are coming soon.
               </p>
             </div>
           </CardContent>
