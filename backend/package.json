@@ -1,0 +1,16 @@
+{
+  "name": "compliance-backend",
+  "version": "1.0.0",
+  "description": "Backend API for Compliance Management System",
+  "main": "src/server.ts",
+  "scripts": {
+    "dev": "nodemon --exec ts-node src/server.ts",
+    "build": "tsc",
+    "start": "node dist/server.js",
+    "test": "jest",
+    "test:watch": "jest --watch"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC"
+}

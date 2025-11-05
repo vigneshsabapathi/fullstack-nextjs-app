@@ -1,0 +1,257 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ============================================
+// User Management
+// ============================================
+
+model User {
+  id            String       @id @default(cuid())
+  name          String
+  email         String       @unique
+  password      String
+  role          UserRole     @default(USER)
+
+  // Client associations
+  clients       UserClient[]
+
+  // Audit fields
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+
+  @@map("users")
+}
+
+model UserClient {
+  id            String       @id @default(cuid())
+  userId        String
+  user          User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  clientId      String
+  client        Client       @relation(fields: [clientId], references: [id], onDelete: Cascade)
+
+  // Permissions for this client
+  permissions   Json?
+
+  createdAt     DateTime     @default(now())
+
+  @@unique([userId, clientId])
+  @@map("user_clients")
+}
+
+// ============================================
+// Client Management
+// ============================================
+
+model Client {
+  id                    String                @id @default(cuid())
+  name                  String
+  email                 String?               @unique
+  phone                 String?
+
+  // Business details
+  cin                   String?               // Company Identification Number
+  pan                   String?
+  tan                   String?
+  gstin                 String?
+
+  // Registration numbers
+  esiRegNumber          String?
+  pfEstablishmentId     String?
+  ptRegNumbers          Json?                 // State-wise PT registration
+
+  // Address and contact
+  address               Json?
+
+  // Entity type
+  entityType            String?               // individual, company, llp, partnership, etc.
+
+  // Compliance settings
+  complianceSettings    ComplianceSetting?
+  complianceFilings     ComplianceFiling[]
+
+  // Users associated with this client
+  users                 UserClient[]
+
+  // Audit fields
+  createdAt             DateTime              @default(now())
+  updatedAt             DateTime              @updatedAt
+
+  @@map("clients")
+}
+
+// ============================================
+// Compliance Management
+// ============================================
+
+model ComplianceFiling {
+  id                    String                @id @default(cuid())
+  clientId              String
+  client                Client                @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  organizationId        String?
+  organization          Organization?         @relation(fields: [organizationId], references: [id])
+
+  // Basic filing information
+  financialYear         String
+  filingType            FilingType
+  filingPeriod          String
+  frequency             Frequency             // 1=Quarterly, 2=Annual, 3=Monthly, 4=Half-Yearly
+  dueDate               DateTime
+  dateOfFiled           DateTime?
+  status                ComplianceStatus      @default(Pending)
+  referenceNo           String?
+  amount                Decimal?              @db.Decimal(12, 2)
+  remarks               String?
+
+  // GST specific
+  gstFormType           String?               // GSTR-3B, GSTR-1, GSTR-9, etc.
+  gstin                 String?
+
+  // Income Tax specific
+  incomeTaxFormType     String?               // ITR-1, ITR-4, etc.
+  pan                   String?
+
+  // TDS specific
+  tdsSection            String?
+  deductorType          String?
+  deducteePan           String?
+
+  // ESI specific
+  esiRegNumber          String?
+
+  // PF specific
+  pfEstablishmentId     String?
+
+  // Professional Tax specific
+  ptState               String?
+  ptRegNumber           String?
+
+  // MCA specific
+  mcaFormType           String?               // AOC-4, MGT-7, etc.
+  cin                   String?
+
+  // Status tracking
+  lateFiling            Boolean               @default(false)
+  delayDays             Int?                  @default(0)
+
+  // File attachments
+  attachments           Attachment[]
+
+  // Audit fields
+  createdAt             DateTime              @default(now())
+  updatedAt             DateTime              @updatedAt
+  createdBy             String?
+  updatedBy             String?
+
+  @@index([clientId, filingType, financialYear])
+  @@index([status, dueDate])
+  @@map("compliance_filings")
+}
+
+model Attachment {
+  id                    String                @id @default(cuid())
+  complianceFilingId    String?
+  complianceFiling      ComplianceFiling?     @relation(fields: [complianceFilingId], references: [id], onDelete: Cascade)
+
+  name                  String
+  originalName          String?
+  url                   String
+  type                  String
+  size                  Int?
+
+  createdAt             DateTime              @default(now())
+
+  @@map("attachments")
+}
+
+model ComplianceForm {
+  id                    String                @id @default(cuid())
+  module                String                // gst, income-tax, esi, pf, etc.
+  formId                String                // gstr3b, itr1, etc.
+  name                  String
+  description           String?
+  frequency             Frequency
+  dueDay                Int?                  // Day of month for due date
+  dueMonth              Int?                  // Month for annual due dates
+  enabled               Boolean               @default(true)
+
+  // Regional applicability
+  applicableStates      String[]              // For professional tax
+
+  // Entity type applicability
+  applicableEntityTypes String[]              // individual, company, etc.
+
+  createdAt             DateTime              @default(now())
+  updatedAt             DateTime              @updatedAt
+
+  @@unique([module, formId])
+  @@map("compliance_forms")
+}
+
+model ComplianceSetting {
+  id                    String                @id @default(cuid())
+  clientId              String                @unique
+  client                Client                @relation(fields: [clientId], references: [id], onDelete: Cascade)
+
+  config                Json                  // Settings configuration
+
+  createdAt             DateTime              @default(now())
+  updatedAt             DateTime              @updatedAt
+
+  @@map("compliance_settings")
+}
+
+model Organization {
+  id                    String                @id @default(cuid())
+  name                  String
+  type                  String?
+
+  // Compliance filings for this organization
+  complianceFilings     ComplianceFiling[]
+
+  createdAt             DateTime              @default(now())
+  updatedAt             DateTime              @updatedAt
+
+  @@map("organizations")
+}
+
+// ============================================
+// Enums
+// ============================================
+
+enum FilingType {
+  GST
+  INCOME_TAX
+  TDS
+  ESI
+  PF
+  PROFESSIONAL_TAX
+  MCA
+}
+
+enum Frequency {
+  QUARTERLY        // 1
+  ANNUAL           // 2
+  MONTHLY          // 3
+  HALF_YEARLY      // 4
+}
+
+enum ComplianceStatus {
+  Filed
+  Pending
+  Overdue
+  Upcoming
+}
+
+enum UserRole {
+  ADMIN
+  USER
+}
